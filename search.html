@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Search All SROA Transcripts (Unofficial)</title>
+<style>body{font:18px/1.5 -apple-system,sans-serif;max-width:760px;margin:2em auto;padding:0 1em;background:#fff;color:#111}h1{font-size:1.4em}input{width:100%;box-sizing:border-box;font:inherit;padding:.6em 1em;border:0;border-radius:2em;background:#eee;margin:.5em 0 .5em}small{opacity:.75}a{color:#05c}.g{margin:1.3em 0 .3em;font-weight:600}.g small{font-weight:400}.r{display:flex;gap:.8em;margin:.2em 0;padding:.35em .4em;border-radius:6px}.r:hover{background:#f2f2f2}.r a.t{flex:none;align-self:flex-start;font:600 .8em/1.6 ui-monospace,monospace;text-decoration:none;background:#e6e6e6;color:#333;border-radius:6px;padding:0 .5em}.r a.t:hover{background:#cde}mark{background:#ffe066;color:#111;border-radius:3px}button{font:inherit;font-weight:600;padding:.5em 1.4em;border:0;border-radius:2em;background:#d8e4f5;color:#111;cursor:pointer}@media(prefers-color-scheme:dark){body{background:#181818;color:#eee}input{background:#303030;color:#eee}a{color:#8cf}.r:hover{background:#262626}.r a.t{background:#333;color:#ccc}button{background:#3b6fb6;color:#fff}}</style>
+<h1>Search All 2026 SROA Transcripts</h1>
+<small>Unofficial, unedited YouTube auto-captions, not official minutes; names and words may be wrong. Type words to find every place they were said (all words must appear in the same caption line). Use "quotes" for an exact phrase. Click a timestamp to open the video at that moment, or a meeting name to open its full searchable transcript. <a href="index.html">&larr; All transcripts</a></small>
+<input id=q placeholder="Loading transcripts..." disabled autofocus>
+<div id=s></div><div id=o></div>
+<script src="2026-transcripts/search-index.js"></script>
+<script>
+var M=['','January','February','March','April','May','June','July','August','September','October','November','December'],D=IDX.docs,R=IDX.rows,q=document.getElementById('q'),o=document.getElementById('o'),s=document.getElementById('s'),LIM=300,timer;
+function esc(t){return t.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function ts(n){var h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=n%60;return(h?h+':'+('0'+m).slice(-2):m)+':'+('0'+x).slice(-2)}
+function terms(v){var t=[],re=/"([^"]+)"|(\S+)/g,m;while(m=re.exec(v))t.push((m[1]||m[2]).toLowerCase());return t}
+function hl(t,T){var out=esc(t);T.forEach(function(w){var e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');out=out.replace(new RegExp('('+e+')(?![^<]*>)','gi'),'<mark>$1</mark>')});return out}
+function run(){var v=q.value.trim(),T=terms(v);if(!T.length||v.length<2){s.textContent='';o.innerHTML='';return}
+var hits=[];for(var i=0;i<R.length;i++){var t=R[i][3].toLowerCase(),ok=true;for(var j=0;j<T.length;j++)if(t.indexOf(T[j])<0){ok=false;break}if(ok)hits.push(R[i])}
+var byDoc={},ord=[];hits.slice(0,LIM).forEach(function(r){if(!byDoc[r[0]]){byDoc[r[0]]=[];ord.push(r[0])}byDoc[r[0]].push(r)});
+ord.sort(function(a,b){return D[a][0]<D[b][0]?-1:1});
+s.innerHTML=hits.length+' match'+(hits.length==1?'':'es')+' in '+Object.keys(byDoc).length+' meeting'+(ord.length==1?'':'s')+(hits.length>LIM?' (showing first '+LIM+'; narrow your search)':'');
+var h='';ord.forEach(function(d){var dd=D[d],mo=+dd[0].slice(5,7);h+='<div class=g>'+M[mo]+' &ndash; <a href="2026-transcripts/'+dd[0]+'">'+esc(dd[1])+'</a> <small>('+byDoc[d].length+')</small></div>';
+byDoc[d].forEach(function(r){h+='<div class=r><a class=t target=_blank href="https://www.youtube.com/watch?v='+dd[2]+'&t='+r[1]+'s">'+ts(r[1])+'</a><span>'+hl(r[3],T)+'</span></div>'})});o.innerHTML=h}
+q.oninput=function(){clearTimeout(timer);timer=setTimeout(run,200)};
+q.disabled=false;q.placeholder='Search all transcripts (e.g. reserve study, pool, fiber)';q.focus();
+</script>
