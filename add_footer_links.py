@@ -18,7 +18,7 @@ for f in sorted(glob.glob('2026-transcripts/2026-*.html')):
     title=re.search(r'<h1>(.*?)</h1>',s).group(1)
     d=docs.get('%02d'%mo)
     top=('<div class=k><a href="https://docs.google.com/document/d/%s/edit?usp=sharing">Summary</a><a href="https://docs.google.com/document/d/%s/edit?usp=sharing">%s 2026 summary &amp; breakdown (Google Doc)</a></div>'%(d,d,MN[mo])) if d else ''
-    rows='<div class=k><a href="../index.html">All</a><a href="../index.html">All transcripts</a></div><div class=k><a href="../search.html">Search</a><a href="../search.html">Search all 2026 transcripts</a></div>'
+    rows='<div class=k><a href="../index.html">All</a><a href="../index.html">All transcripts</a></div><div class=k><a href="../search.html">Search</a><a href="../search.html">Search all transcripts</a></div>'
     vp='<p><a href="%s">Video</a><span><a href="%s">Watch this video on YouTube in its entirety</a></span></p>'%(vurl,vurl)
     k='<!--k-->'+top+vp+rows+'<!--/k-->'
     e=s.find('</div>')+6
