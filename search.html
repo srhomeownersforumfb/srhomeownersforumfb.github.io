@@ -1,11 +1,11 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Search All SROA Transcripts (Unofficial)</title>
 <style>body{font:18px/1.5 -apple-system,sans-serif;max-width:760px;margin:2em auto;padding:0 1em;background:#fff;color:#111}h1{font-size:1.4em}input,select{width:100%;box-sizing:border-box;font:inherit;padding:.6em 1em;border:0;border-radius:2em;background:#eee;color:inherit;margin:.5em 0 .5em}select{width:auto;padding:.4em 1em;font-size:.9em}small{opacity:.75}a{color:#05c}.g{margin:1.3em 0 .3em;font-weight:600}.g small{font-weight:400}.r{display:flex;gap:.8em;margin:.2em 0;padding:.35em .4em;border-radius:6px}.r:hover{background:#f2f2f2}.r a.t{flex:none;align-self:flex-start;font:600 .8em/1.6 ui-monospace,monospace;text-decoration:none;background:#e6e6e6;color:#333;border-radius:6px;padding:0 .5em}.r a.t:hover{background:#cde}mark{background:#ffe066;color:#111;border-radius:3px}#s{margin:.4em 0}#v{font-size:.85em;opacity:.85;margin:.3em 0}@media(prefers-color-scheme:dark){body{background:#181818;color:#eee}input,select{background:#303030;color:#eee}a{color:#8cf}.r:hover{background:#262626}.r a.t{background:#333;color:#ccc}}@media(max-width:600px){body{font-size:17px;margin:1em auto;padding:0 .8em}input,select{font-size:16px}.r{gap:.6em}.r a.t{font-size:.75em}}</style>
 <h1>Search All SROA Transcripts</h1>
-<small>Unofficial, unedited YouTube auto-captions, not official minutes; names and words may be wrong. Type words to find every place they were said (all words must appear in the same caption line). "Similar spellings" also finds close spellings and sound-alikes (names are often garbled in auto-captions); choose Exact for literal matches only. Use "quotes" for an exact phrase. Click a timestamp to open the video at that moment, or a meeting name to open its full searchable transcript. <a href="index.html">&larr; All transcripts</a></small>
+<small>Unofficial, unedited YouTube auto-captions, not official minutes; names and words may be wrong. Type words to find where they were said close together (by default all words within about 30 seconds of each other; choose "Same line" for stricter matching). "Similar spellings" also finds close spellings and sound-alikes (names are often garbled in auto-captions); choose Exact for literal matches only. Use "quotes" for an exact phrase. Click a timestamp to open the video at that moment, or a meeting name to open its full searchable transcript. <a href="index.html">&larr; All transcripts</a></small>
 <input id=q placeholder="Loading transcripts..." disabled autofocus>
-<div><label><small>Year: </small><select id=y><option value="">All years</option></select></label> <label><small>Match: </small><select id=m><option value="similar">Similar spellings</option><option value="exact">Exact</option></select></label> <small id=l></small></div>
+<div><label><small>Year: </small><select id=y><option value="">All years</option></select></label> <label><small>Words together: </small><select id=w><option value="near">Within about 30 seconds</option><option value="line">Same line</option></select></label> <label><small>Match: </small><select id=m><option value="similar">Similar spellings</option><option value="exact">Exact</option></select></label> <small id=l></small></div>
 <div id=v></div><div id=s></div><div id=o></div>
-<!-- search.html v1.2.0: similar-spelling search (edit distance + sound-alike + alias list) with Exact option; anonymous search logging -->
+<!-- search.html v1.3.0: words-together window (about 30 sec) or same line. v1.2.0: similar-spelling search (edit distance + sound-alike + alias list) with Exact option; anonymous search logging -->
 <script>
 var LOG_URL="https://script.google.com/macros/s/AKfycbwHxOVFaIJQS86lOal1YxYHkCC_Jge0qXVgMnOQ7qm4QqUvu8_6rnrGP7Ro-fNIbQbkBw/exec",lastLogged="",logTimer;
 function logSearch(v,yf,total,meetings){if(!LOG_URL||v.length<3||v===lastLogged)return;lastLogged=v;try{fetch(LOG_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({q:v,y:yf,n:total,m:meetings})})}catch(e){}}
@@ -21,7 +21,7 @@ var ALIASES=[
 ['roni','ronnie','rony','ronny']
 ];
 var AMAP={};ALIASES.forEach(function(g){g.forEach(function(w){AMAP[w]=g})});
-var YEARS=[2026,2025,2024,2023,2022,2021,2020],ALL=[],loaded=0,D,q=document.getElementById('q'),o=document.getElementById('o'),s=document.getElementById('s'),ys=document.getElementById('y'),mm=document.getElementById('m'),vv=document.getElementById('v'),ls=document.getElementById('l'),LIM=300,timer;
+var YEARS=[2026,2025,2024,2023,2022,2021,2020],ALL=[],loaded=0,D,q=document.getElementById('q'),o=document.getElementById('o'),s=document.getElementById('s'),ys=document.getElementById('y'),mm=document.getElementById('m'),ww=document.getElementById('w'),vv=document.getElementById('v'),ls=document.getElementById('l'),LIM=300,timer;
 var VOC=Object.create(null),VW=[],VWV=-1,VOCV=0,PKC=Object.create(null),FC={};
 YEARS.forEach(function(y){var op=document.createElement('option');op.value=y;op.textContent=y;ys.appendChild(op)});
 function esc(t){return t.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
@@ -39,21 +39,32 @@ for(var i=0;i<VW.length;i++){var w=VW[i],dl=w.length-tl;if(dl>3||dl<-3||w===t)co
 res.sort(function(a,b){return VOC[b]-VOC[a]});return FC[t+'|'+VOCV]=res.slice(0,12)}
 function alts(p,fz){var t=p.t,out=[t];if(!fz||p.ph)return out;var g=AMAP[t];if(g)g.forEach(function(w){if(out.indexOf(w)<0)out.push(w)});
 if(/^[a-z']+$/.test(t)&&t.length>=6)fuzzy(t).forEach(function(w){if(out.indexOf(w)<0)out.push(w)});return out}
+var WIN=30;
+function lc(r){return r.lc||(r.lc=r[3].toLowerCase())}
+function hasAll(A,txt){for(var j=0;j<A.length;j++){var hit=false;for(var k=0;k<A[j].length;k++)if(txt.indexOf(A[j][k])>=0){hit=true;break}if(!hit)return false}return true}
+function findDoc(d,A,P,near,out){var rows=d.rows,n=rows.length;
+if(!near){for(var i=0;i<n;i++){var r=rows[i];if(hasAll(A,lc(r)))out.push({t:r[1],x:r[3]})}return}
+/* anchor words: any alternative, or the first word of a quoted phrase */
+var an=[];A.forEach(function(a,j){a.forEach(function(x){an.push(P[j].ph?x.split(/\s+/)[0]:x)})});
+var skipTo=-1;
+for(var i=0;i<n;i++){var r=rows[i];if(r[1]<=skipTo)continue;var l=lc(r),ok=false;for(var k=0;k<an.length;k++)if(l.indexOf(an[k])>=0){ok=true;break}if(!ok)continue;
+var txt=l,xs=[r[3]],e=i;
+if(!hasAll(A,txt)){var found=false;for(var j=i+1;j<n&&rows[j][1]-r[1]<=WIN;j++){txt+=' '+lc(rows[j]);xs.push(rows[j][3]);e=j;if(hasAll(A,txt)){found=true;break}}if(!found)continue}
+out.push({t:r[1],x:xs.join(' ')});skipTo=rows[e][1]}}
 function run(){var v=q.value.trim(),P=terms(v);if(!P.length||v.length<2){s.textContent='';o.innerHTML='';vv.textContent='';return}
-var fz=mm.value!=='exact',A=P.map(function(p){return alts(p,fz)}),flat=[],extra=[];
+var fz=mm.value!=='exact',near=ww.value!=='line',A=P.map(function(p){return alts(p,fz)}),flat=[],extra=[];
 A.forEach(function(a){a.forEach(function(x,i){flat.push(x);if(i&&extra.indexOf(x)<0)extra.push(x)})});
 var yf=ys.value,total=0,shown=0,grp=[];
-ALL.forEach(function(d){if(yf&&d.y!=yf)return;var g=null;for(var i=0;i<d.rows.length;i++){var r=d.rows[i],t=r[3].toLowerCase(),ok=true;
-for(var j=0;j<A.length;j++){var hit=false;for(var k=0;k<A[j].length;k++)if(t.indexOf(A[j][k])>=0){hit=true;break}if(!hit){ok=false;break}}
-if(!ok)continue;total++;if(shown<LIM){shown++;if(!g){g={d:d,rs:[],n:0};grp.push(g)}g.rs.push(r)}}});
+ALL.forEach(function(d){if(yf&&d.y!=yf)return;var res=[];findDoc(d,A,P,near,res);if(!res.length)return;total+=res.length;
+if(shown<LIM){var take=res.slice(0,LIM-shown);shown+=take.length;grp.push({d:d,rs:take,all:res.length})}});
 vv.innerHTML=extra.length?'Also searching similar spellings: <b>'+extra.slice(0,14).map(esc).join('</b>, <b>')+'</b>'+(extra.length>14?' +'+(extra.length-14)+' more':'')+'. <a href="#" id=ex>Exact only</a>':'';
 var ex=document.getElementById('ex');if(ex)ex.onclick=function(e){e.preventDefault();mm.value='exact';run()};
 s.innerHTML=total+' match'+(total==1?'':'es')+' in '+grp.length+(total>LIM?'+':'')+' meeting'+(grp.length==1?'':'s')+(total>LIM?' (showing the newest '+LIM+'; narrow your search or pick a year)':'')+(loaded<YEARS.length?' <small>(still loading older years&hellip;)</small>':'');
-var h='';grp.forEach(function(g){var d=g.d;h+='<div class=g><a href="'+d.y+'-transcripts/'+d.f+'">'+esc(d.t)+'</a> <small>('+g.rs.length+')</small></div>';
-g.rs.forEach(function(r){h+='<div class=r><a class=t target=_blank href="https://www.youtube.com/watch?v='+d.v+'&t='+r[1]+'s">'+ts(r[1])+'</a><span>'+hl(r[3],flat)+'</span></div>'})});o.innerHTML=h;clearTimeout(logTimer);logTimer=setTimeout(function(){logSearch(v,yf,total,grp.length)},2000)}
+var h='';grp.forEach(function(g){var d=g.d;h+='<div class=g><a href="'+d.y+'-transcripts/'+d.f+'">'+esc(d.t)+'</a> <small>('+g.all+')</small></div>';
+g.rs.forEach(function(r){h+='<div class=r><a class=t target=_blank href="https://www.youtube.com/watch?v='+d.v+'&t='+r.t+'s">'+ts(r.t)+'</a><span>'+hl(r.x,flat)+'</span></div>'})});o.innerHTML=h;clearTimeout(logTimer);logTimer=setTimeout(function(){logSearch(v,yf,total,grp.length)},2000)}
 function load(i){if(i>=YEARS.length){ls.textContent='';return}var y=YEARS[i],sc=document.createElement('script');ls.textContent='Loading '+y+'…';
 sc.src=y+'-transcripts/search-index.js';sc.onload=function(){var X=window.IDX,docs=X.docs.map(function(d){return{f:d[0],t:d[1],v:d[2],y:y,rows:[]}});X.rows.forEach(function(r){docs[r[0]].rows.push(r);var ws=r[3].toLowerCase().match(/[a-z0-9']+/g);if(ws)for(var k=0;k<ws.length;k++){var w=ws[k];VOC[w]=(VOC[w]||0)+1}});VOCV++;docs.sort(function(a,b){return a.f<b.f?1:-1});ALL=ALL.concat(docs);loaded++;
 if(loaded==1){q.disabled=false;q.placeholder='Search all transcripts (e.g. reserve study, pool, fiber)';q.focus()}if(q.value.trim())run();load(i+1)};
 sc.onerror=function(){loaded++;load(i+1)};document.head.appendChild(sc)}
-q.oninput=function(){clearTimeout(timer);timer=setTimeout(run,200)};ys.onchange=run;mm.onchange=run;load(0);
+q.oninput=function(){clearTimeout(timer);timer=setTimeout(run,200)};ys.onchange=run;mm.onchange=run;ww.onchange=run;load(0);
 </script>
