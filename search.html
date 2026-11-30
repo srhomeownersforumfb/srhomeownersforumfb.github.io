@@ -5,10 +5,11 @@
 <input id=q placeholder="Loading transcripts..." disabled autofocus>
 <div><label><small>Year: </small><select id=y><option value="">All years</option></select></label> <label><small>Words together: </small><select id=w><option value="near">Within about 30 seconds</option><option value="line">Same line</option></select></label> <label><small>Match: </small><select id=m><option value="similar">Similar spellings</option><option value="exact">Exact</option></select></label> <small id=l></small></div>
 <div id=v></div><div id=s></div><div id=tr></div><div id=o></div>
-<!-- search.html v1.4.0: shareable links, show-more, no-result help, context lines, by-year trend strip. v1.3.0: words-together window (about 30 sec) or same line. v1.2.0: similar-spelling search (edit distance + sound-alike + alias list) with Exact option; anonymous search logging -->
+<!-- search.html v1.4.1: log records whether a search came from a shared link plus the referring site. v1.4.0: shareable links, show-more, no-result help, context lines, by-year trend strip. v1.3.0: words-together window (about 30 sec) or same line. v1.2.0: similar-spelling search (edit distance + sound-alike + alias list) with Exact option; anonymous search logging -->
 <script>
+var viaLink=false,REF="";try{REF=document.referrer?new URL(document.referrer).hostname:""}catch(e){}
 var LOG_URL="https://script.google.com/macros/s/AKfycbwHxOVFaIJQS86lOal1YxYHkCC_Jge0qXVgMnOQ7qm4QqUvu8_6rnrGP7Ro-fNIbQbkBw/exec",lastLogged="",logTimer;
-function logSearch(v,yf,total,meetings){if(!LOG_URL||v.length<3||v===lastLogged)return;lastLogged=v;try{fetch(LOG_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({q:v,y:yf,n:total,m:meetings})})}catch(e){}}
+function logSearch(v,yf,total,meetings){if(!LOG_URL||v.length<3||v===lastLogged)return;lastLogged=v;try{fetch(LOG_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({q:v,y:yf,n:total,m:meetings,s:viaLink?"Shared link":"Direct",r:REF})})}catch(e){}}
 /* ALIAS LIST: words the auto-captions are known to garble. Every word in a group finds all the others. Lowercase only. Add groups as you spot them. */
 var ALIASES=[
 ['kristen','kristin','kristan','kristyn','kirsten','christen','christin'],
@@ -91,6 +92,6 @@ function load(i){if(i>=YEARS.length){ls.textContent='';return}var y=YEARS[i],sc=
 sc.src=y+'-transcripts/search-index.js';sc.onload=function(){var X=window.IDX,docs=X.docs.map(function(d){return{f:d[0],t:d[1],v:d[2],y:y,rows:[]}});X.rows.forEach(function(r){docs[r[0]].rows.push(r);var ws=r[3].toLowerCase().match(/[a-z0-9']+/g);if(ws)for(var k=0;k<ws.length;k++){var w=ws[k];VOC[w]=(VOC[w]||0)+1}});VOCV++;docs.sort(function(a,b){return a.f<b.f?1:-1});ALL=ALL.concat(docs);loaded++;
 if(loaded==1){q.disabled=false;q.placeholder='Search all transcripts (e.g. reserve study, pool, fiber)';q.focus()}if(q.value.trim())run();load(i+1)};
 sc.onerror=function(){loaded++;load(i+1)};document.head.appendChild(sc)}
-var QP=new URLSearchParams(location.search);if(QP.get('q'))q.value=QP.get('q').slice(0,200);if(YEARS.indexOf(+QP.get('y'))>=0)ys.value=QP.get('y');if(QP.get('m')==='exact')mm.value='exact';if(QP.get('w')==='line')ww.value='line';
-q.oninput=function(){lim=PAGE;clearTimeout(timer);timer=setTimeout(run,200)};ys.onchange=mm.onchange=ww.onchange=function(){lim=PAGE;run()};s.onclick=o.onclick=trEl.onclick=vv.onclick=act;load(0);
+var QP=new URLSearchParams(location.search);if(QP.get('q')){q.value=QP.get('q').slice(0,200);viaLink=true}if(YEARS.indexOf(+QP.get('y'))>=0)ys.value=QP.get('y');if(QP.get('m')==='exact')mm.value='exact';if(QP.get('w')==='line')ww.value='line';
+q.oninput=function(){viaLink=false;lim=PAGE;clearTimeout(timer);timer=setTimeout(run,200)};ys.onchange=mm.onchange=ww.onchange=function(){lim=PAGE;run()};s.onclick=o.onclick=trEl.onclick=vv.onclick=act;load(0);
 </script>
