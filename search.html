@@ -5,7 +5,10 @@
 <input id=q placeholder="Loading transcripts..." disabled autofocus>
 <div><label><small>Year: </small><select id=y><option value="">All years</option></select></label> <small id=l></small></div>
 <div id=s></div><div id=o></div>
+<!-- search.html v1.1.0: anonymous search-term logging to a Google Sheet (term, date/time, year filter, match count) -->
 <script>
+var LOG_URL="https://script.google.com/macros/s/AKfycbwHxOVFaIJQS86lOal1YxYHkCC_Jge0qXVgMnOQ7qm4QqUvu8_6rnrGP7Ro-fNIbQbkBw/exec",lastLogged="",logTimer;
+function logSearch(v,yf,total,meetings){if(!LOG_URL||v.length<3||v===lastLogged)return;lastLogged=v;try{fetch(LOG_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({q:v,y:yf,n:total,m:meetings})})}catch(e){}}
 var YEARS=[2026,2025,2024,2023,2022,2021,2020],ALL=[],loaded=0,D,q=document.getElementById('q'),o=document.getElementById('o'),s=document.getElementById('s'),ys=document.getElementById('y'),ls=document.getElementById('l'),LIM=300,timer;
 YEARS.forEach(function(y){var op=document.createElement('option');op.value=y;op.textContent=y;ys.appendChild(op)});
 function esc(t){return t.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
@@ -18,7 +21,7 @@ ALL.forEach(function(d){if(yf&&d.y!=yf)return;var g=null;for(var i=0;i<d.rows.le
 if(!ok)continue;total++;if(shown<LIM){shown++;if(!g){g={d:d,rs:[],n:0};grp.push(g)}g.rs.push(r)}}});
 s.innerHTML=total+' match'+(total==1?'':'es')+' in '+grp.length+(total>LIM?'+':'')+' meeting'+(grp.length==1?'':'s')+(total>LIM?' (showing the newest '+LIM+'; narrow your search or pick a year)':'')+(loaded<YEARS.length?' <small>(still loading older years&hellip;)</small>':'');
 var h='';grp.forEach(function(g){var d=g.d;h+='<div class=g><a href="'+d.y+'-transcripts/'+d.f+'">'+esc(d.t)+'</a> <small>('+g.rs.length+')</small></div>';
-g.rs.forEach(function(r){h+='<div class=r><a class=t target=_blank href="https://www.youtube.com/watch?v='+d.v+'&t='+r[1]+'s">'+ts(r[1])+'</a><span>'+hl(r[3],T)+'</span></div>'})});o.innerHTML=h}
+g.rs.forEach(function(r){h+='<div class=r><a class=t target=_blank href="https://www.youtube.com/watch?v='+d.v+'&t='+r[1]+'s">'+ts(r[1])+'</a><span>'+hl(r[3],T)+'</span></div>'})});o.innerHTML=h;clearTimeout(logTimer);logTimer=setTimeout(function(){logSearch(v,yf,total,grp.length)},2000)}
 function load(i){if(i>=YEARS.length){ls.textContent='';return}var y=YEARS[i],sc=document.createElement('script');ls.textContent='Loading '+y+'…';
 sc.src=y+'-transcripts/search-index.js';sc.onload=function(){var X=window.IDX,docs=X.docs.map(function(d){return{f:d[0],t:d[1],v:d[2],y:y,rows:[]}});X.rows.forEach(function(r){docs[r[0]].rows.push(r)});docs.sort(function(a,b){return a.f<b.f?1:-1});ALL=ALL.concat(docs);loaded++;
 if(loaded==1){q.disabled=false;q.placeholder='Search all transcripts (e.g. reserve study, pool, fiber)';q.focus()}if(q.value.trim())run();load(i+1)};
