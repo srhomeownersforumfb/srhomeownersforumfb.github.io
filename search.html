@@ -5,11 +5,11 @@
 <input id=q placeholder="Loading transcripts..." disabled autofocus>
 <div><label><small>Year: </small><select id=y><option value="">All years</option></select></label> <label><small>Words together: </small><select id=w><option value="near">Within about 30 seconds</option><option value="line">Same line</option></select></label> <label><small>Match: </small><select id=m><option value="similar">Similar spellings</option><option value="exact">Exact</option></select></label> <small id=l></small></div>
 <div id=v></div><div id=s></div><div id=tr></div><div id=o></div>
-<!-- search.html v1.4.1: log records whether a search came from a shared link plus the referring site. v1.4.0: shareable links, show-more, no-result help, context lines, by-year trend strip. v1.3.0: words-together window (about 30 sec) or same line. v1.2.0: similar-spelling search (edit distance + sound-alike + alias list) with Exact option; anonymous search logging -->
+<!-- search.html v1.4.2: log also sends match/words-together settings so the Sheet can rebuild a clickable link for each search. v1.4.1: log records whether a search came from a shared link plus the referring site. v1.4.0: shareable links, show-more, no-result help, context lines, by-year trend strip. v1.3.0: words-together window (about 30 sec) or same line. v1.2.0: similar-spelling search (edit distance + sound-alike + alias list) with Exact option; anonymous search logging -->
 <script>
 var viaLink=false,REF="";try{REF=document.referrer?new URL(document.referrer).hostname:""}catch(e){}
 var LOG_URL="https://script.google.com/macros/s/AKfycbwHxOVFaIJQS86lOal1YxYHkCC_Jge0qXVgMnOQ7qm4QqUvu8_6rnrGP7Ro-fNIbQbkBw/exec",lastLogged="",logTimer;
-function logSearch(v,yf,total,meetings){if(!LOG_URL||v.length<3||v===lastLogged)return;lastLogged=v;try{fetch(LOG_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({q:v,y:yf,n:total,m:meetings,s:viaLink?"Shared link":"Direct",r:REF})})}catch(e){}}
+function logSearch(v,yf,total,meetings){if(!LOG_URL||v.length<3||v===lastLogged)return;lastLogged=v;try{fetch(LOG_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({q:v,y:yf,n:total,m:meetings,s:viaLink?"Shared link":"Direct",r:REF,o:mm.value,w:ww.value})})}catch(e){}}
 /* ALIAS LIST: words the auto-captions are known to garble. Every word in a group finds all the others. Lowercase only. Add groups as you spot them. */
 var ALIASES=[
 ['kristen','kristin','kristan','kristyn','kirsten','christen','christin'],
