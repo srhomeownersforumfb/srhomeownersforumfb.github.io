@@ -1,11 +1,11 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Search All SROA Transcripts (Unofficial)</title>
-<style>body{font:18px/1.5 -apple-system,sans-serif;max-width:760px;margin:2em auto;padding:0 1em;background:#fff;color:#111}h1{font-size:1.4em}input,select{width:100%;box-sizing:border-box;font:inherit;padding:.6em 1em;border:0;border-radius:2em;background:#eee;color:inherit;margin:.5em 0 .5em}select{width:auto;padding:.4em 1em;font-size:.9em}small{opacity:.75}a{color:#05c}.g{margin:1.3em 0 .3em;font-weight:600}.g small{font-weight:400}.r{display:flex;gap:.8em;margin:.2em 0;padding:.35em .4em;border-radius:6px}.r:hover{background:#f2f2f2}.r a.t{flex:none;align-self:flex-start;font:600 .8em/1.6 ui-monospace,monospace;text-decoration:none;background:#e6e6e6;color:#333;border-radius:6px;padding:0 .5em}.r a.t:hover{background:#cde}mark{background:#ffe066;color:#111;border-radius:3px}#s{margin:.4em 0}#v{font-size:.85em;opacity:.85;margin:.3em 0}@media(prefers-color-scheme:dark){body{background:#181818;color:#eee}input,select{background:#303030;color:#eee}a{color:#8cf}.r:hover{background:#262626}.r a.t{background:#333;color:#ccc}}@media(max-width:600px){body{font-size:17px;margin:1em auto;padding:0 .8em}input,select{font-size:16px}.r{gap:.6em}.r a.t{font-size:.75em}}</style>
+<style>body{font:18px/1.5 -apple-system,sans-serif;max-width:760px;margin:2em auto;padding:0 1em;background:#fff;color:#111}h1{font-size:1.4em}input,select{width:100%;box-sizing:border-box;font:inherit;padding:.6em 1em;border:0;border-radius:2em;background:#eee;color:inherit;margin:.5em 0 .5em}select{width:auto;padding:.4em 1em;font-size:.9em}small{opacity:.75}a{color:#05c}.g{margin:1.3em 0 .3em;font-weight:600}.g small{font-weight:400}.r{display:flex;gap:.8em;margin:.2em 0;padding:.35em .4em;border-radius:6px}.r:hover{background:#f2f2f2}.r a.t{flex:none;align-self:flex-start;font:600 .8em/1.6 ui-monospace,monospace;text-decoration:none;background:#e6e6e6;color:#333;border-radius:6px;padding:0 .5em}.r a.t:hover{background:#cde}mark{background:#ffe066;color:#111;border-radius:3px}#s{margin:.4em 0}#tr{margin:.4em 0}.bars{display:flex;gap:.5em;align-items:flex-end;height:80px;margin:.2em 0 .6em}.yb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;flex:1;max-width:64px;height:100%;text-decoration:none;color:inherit;font-size:.75em}.yb .bb{display:block;width:100%;background:currentColor;opacity:.3;border-radius:3px 3px 0 0;min-height:2px}.yb:hover .bb,.yb.on .bb{opacity:.8}.yb.on{font-weight:700}.ctx{margin:0 0 .8em 2.6em;padding:.3em .6em;border-left:3px solid rgba(128,128,128,.5);font-size:.92em}.cl{display:flex;gap:.7em;margin:.2em 0}.cl.hit span{font-weight:600}.cl a.t{flex:none;align-self:flex-start;font:600 .8em/1.6 ui-monospace,monospace;text-decoration:none;background:#e6e6e6;color:#333;border-radius:6px;padding:0 .5em}.tips{margin:.3em 0 .6em 1.2em;padding:0}#v{font-size:.85em;opacity:.85;margin:.3em 0}@media(prefers-color-scheme:dark){body{background:#181818;color:#eee}input,select{background:#303030;color:#eee}a{color:#8cf}.r:hover{background:#262626}.r a.t{background:#333;color:#ccc}}@media(max-width:600px){body{font-size:17px;margin:1em auto;padding:0 .8em}input,select{font-size:16px}.r{gap:.6em}.r a.t{font-size:.75em}}</style>
 <h1>Search All SROA Transcripts</h1>
 <small>Unofficial, unedited YouTube auto-captions, not official minutes; names and words may be wrong. Type words to find where they were said close together (by default all words within about 30 seconds of each other; choose "Same line" for stricter matching). "Similar spellings" also finds close spellings and sound-alikes (names are often garbled in auto-captions); choose Exact for literal matches only. Use "quotes" for an exact phrase. Click a timestamp to open the video at that moment, or a meeting name to open its full searchable transcript. <a href="index.html">&larr; All transcripts</a></small>
 <input id=q placeholder="Loading transcripts..." disabled autofocus>
 <div><label><small>Year: </small><select id=y><option value="">All years</option></select></label> <label><small>Words together: </small><select id=w><option value="near">Within about 30 seconds</option><option value="line">Same line</option></select></label> <label><small>Match: </small><select id=m><option value="similar">Similar spellings</option><option value="exact">Exact</option></select></label> <small id=l></small></div>
-<div id=v></div><div id=s></div><div id=o></div>
-<!-- search.html v1.3.0: words-together window (about 30 sec) or same line. v1.2.0: similar-spelling search (edit distance + sound-alike + alias list) with Exact option; anonymous search logging -->
+<div id=v></div><div id=s></div><div id=tr></div><div id=o></div>
+<!-- search.html v1.4.0: shareable links, show-more, no-result help, context lines, by-year trend strip. v1.3.0: words-together window (about 30 sec) or same line. v1.2.0: similar-spelling search (edit distance + sound-alike + alias list) with Exact option; anonymous search logging -->
 <script>
 var LOG_URL="https://script.google.com/macros/s/AKfycbwHxOVFaIJQS86lOal1YxYHkCC_Jge0qXVgMnOQ7qm4QqUvu8_6rnrGP7Ro-fNIbQbkBw/exec",lastLogged="",logTimer;
 function logSearch(v,yf,total,meetings){if(!LOG_URL||v.length<3||v===lastLogged)return;lastLogged=v;try{fetch(LOG_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({q:v,y:yf,n:total,m:meetings})})}catch(e){}}
@@ -43,28 +43,54 @@ var WIN=30;
 function lc(r){return r.lc||(r.lc=r[3].toLowerCase())}
 function hasAll(A,txt){for(var j=0;j<A.length;j++){var hit=false;for(var k=0;k<A[j].length;k++)if(txt.indexOf(A[j][k])>=0){hit=true;break}if(!hit)return false}return true}
 function findDoc(d,A,P,near,out){var rows=d.rows,n=rows.length;
-if(!near){for(var i=0;i<n;i++){var r=rows[i];if(hasAll(A,lc(r)))out.push({t:r[1],x:r[3]})}return}
+if(!near){for(var i=0;i<n;i++){var r=rows[i];if(hasAll(A,lc(r)))out.push({t:r[1],x:r[3],i:i,e:i})}return}
 /* anchor words: any alternative, or the first word of a quoted phrase */
 var an=[];A.forEach(function(a,j){a.forEach(function(x){an.push(P[j].ph?x.split(/\s+/)[0]:x)})});
 var skipTo=-1;
 for(var i=0;i<n;i++){var r=rows[i];if(r[1]<=skipTo)continue;var l=lc(r),ok=false;for(var k=0;k<an.length;k++)if(l.indexOf(an[k])>=0){ok=true;break}if(!ok)continue;
 var txt=l,xs=[r[3]],e=i;
 if(!hasAll(A,txt)){var found=false;for(var j=i+1;j<n&&rows[j][1]-r[1]<=WIN;j++){txt+=' '+lc(rows[j]);xs.push(rows[j][3]);e=j;if(hasAll(A,txt)){found=true;break}}if(!found)continue}
-out.push({t:r[1],x:xs.join(' ')});skipTo=rows[e][1]}}
-function run(){var v=q.value.trim(),P=terms(v);if(!P.length||v.length<2){s.textContent='';o.innerHTML='';vv.textContent='';return}
+out.push({t:r[1],x:xs.join(' '),i:i,e:e});skipTo=rows[e][1]}}
+var PAGE=300,lim=PAGE,LASTFLAT=[],trEl=document.getElementById('tr');
+function ea(t){return esc(t).replace(/"/g,'&quot;')}
+function updateURL(v,yf){var p=new URLSearchParams();if(v)p.set('q',v);if(yf)p.set('y',yf);if(mm.value==='exact')p.set('m','exact');if(ww.value==='line')p.set('w','line');var qs=p.toString();try{history.replaceState(null,'',qs?'?'+qs:location.pathname)}catch(e){}}
+function run(){var v=q.value.trim(),P=terms(v),yf=ys.value;if(!P.length||v.length<2){s.textContent='';o.innerHTML='';vv.textContent='';trEl.innerHTML='';updateURL('',yf);return}
 var fz=mm.value!=='exact',near=ww.value!=='line',A=P.map(function(p){return alts(p,fz)}),flat=[],extra=[];
-A.forEach(function(a){a.forEach(function(x,i){flat.push(x);if(i&&extra.indexOf(x)<0)extra.push(x)})});
-var yf=ys.value,total=0,shown=0,grp=[];
-ALL.forEach(function(d){if(yf&&d.y!=yf)return;var res=[];findDoc(d,A,P,near,res);if(!res.length)return;total+=res.length;
-if(shown<LIM){var take=res.slice(0,LIM-shown);shown+=take.length;grp.push({d:d,rs:take,all:res.length})}});
-vv.innerHTML=extra.length?'Also searching similar spellings: <b>'+extra.slice(0,14).map(esc).join('</b>, <b>')+'</b>'+(extra.length>14?' +'+(extra.length-14)+' more':'')+'. <a href="#" id=ex>Exact only</a>':'';
-var ex=document.getElementById('ex');if(ex)ex.onclick=function(e){e.preventDefault();mm.value='exact';run()};
-s.innerHTML=total+' match'+(total==1?'':'es')+' in '+grp.length+(total>LIM?'+':'')+' meeting'+(grp.length==1?'':'s')+(total>LIM?' (showing the newest '+LIM+'; narrow your search or pick a year)':'')+(loaded<YEARS.length?' <small>(still loading older years&hellip;)</small>':'');
+A.forEach(function(a){a.forEach(function(x,i){flat.push(x);if(i&&extra.indexOf(x)<0)extra.push(x)})});LASTFLAT=flat;
+var total=0,shown=0,mc=0,grp=[],yc={};
+ALL.forEach(function(d,di){var res=[];findDoc(d,A,P,near,res);if(!res.length)return;yc[d.y]=(yc[d.y]||0)+res.length;if(yf&&d.y!=yf)return;total+=res.length;mc++;
+if(shown<lim){var take=res.slice(0,lim-shown);shown+=take.length;grp.push({d:d,di:di,rs:take,all:res.length})}});
+vv.innerHTML=extra.length?'Also searching similar spellings: <b>'+extra.slice(0,14).map(esc).join('</b>, <b>')+'</b>'+(extra.length>14?' +'+(extra.length-14)+' more':'')+'. <a href="#" data-a=exact>Exact only</a>':'';
+var mx=0;YEARS.forEach(function(y){if((yc[y]||0)>mx)mx=yc[y]});
+trEl.innerHTML=mx?'<small>Where this came up, by year (click a year to filter)</small><div class=bars>'+YEARS.slice().reverse().map(function(y){var n=yc[y]||0;return'<a href="#" class="yb'+(yf==y?' on':'')+'" data-y="'+y+'" title="'+n+' in '+y+'"><span>'+n+'</span><span class=bb style="height:'+Math.round(n/mx*48)+'px"></span><span>'+y+'</span></a>'}).join('')+'</div>':'';
+var ld=loaded<YEARS.length?' <small>(still loading older years&hellip;)</small>':'';
+if(!total){var tips=[];if(!fz)tips.push('<a href="#" data-a=sim>Turn on similar spellings</a>');if(!near)tips.push('<a href="#" data-a=near>Look within about 30 seconds instead of the same line</a>');if(yf)tips.push('<a href="#" data-a=allyears>Search all years</a>'+(mx?' (found in other years, see the chart)':''));
+if(P.length>1)P.forEach(function(p){tips.push('<a href="#" data-a=only data-t="'+ea(p.ph?'"'+p.t+'"':p.t)+'">Search only <b>'+esc(p.t)+'</b></a>')});
+tips.push('Try fewer or simpler words; captions are auto-generated and often garble names');
+s.innerHTML='No matches found.'+ld+'<ul class=tips>'+tips.map(function(t){return'<li>'+t+'</li>'}).join('')+'</ul>';o.innerHTML='';updateURL(v,yf);return}
+s.innerHTML=total+' match'+(total==1?'':'es')+' in '+mc+' meeting'+(mc==1?'':'s')+(total>shown?' (showing the newest '+shown+')':'')+ld+' &middot; <a href="#" data-a=copy>Copy link to these results</a>';
 var h='';grp.forEach(function(g){var d=g.d;h+='<div class=g><a href="'+d.y+'-transcripts/'+d.f+'">'+esc(d.t)+'</a> <small>('+g.all+')</small></div>';
-g.rs.forEach(function(r){h+='<div class=r><a class=t target=_blank href="https://www.youtube.com/watch?v='+d.v+'&t='+r.t+'s">'+ts(r.t)+'</a><span>'+hl(r.x,flat)+'</span></div>'})});o.innerHTML=h;clearTimeout(logTimer);logTimer=setTimeout(function(){logSearch(v,yf,total,grp.length)},2000)}
+g.rs.forEach(function(r){h+='<div class=r><a class=t target=_blank href="https://www.youtube.com/watch?v='+d.v+'&t='+r.t+'s">'+ts(r.t)+'</a><span>'+hl(r.x,flat)+' <small><a href="#" class=cx data-d="'+g.di+'" data-i="'+r.i+'" data-e="'+r.e+'">[+ context]</a></small></span></div>'})});
+if(total>shown)h+='<p><a href="#" class=more>Show '+Math.min(PAGE,total-shown)+' more results</a> <small>('+(total-shown)+' not shown yet)</small></p>';
+o.innerHTML=h;updateURL(v,yf);clearTimeout(logTimer);logTimer=setTimeout(function(){logSearch(v,yf,total,mc)},2000)}
+function toggleCtx(a){var row=a.closest('.r'),nx=row.nextSibling;if(nx&&nx.className==='ctx'){nx.parentNode.removeChild(nx);a.textContent='[+ context]';return}
+var d=ALL[+a.getAttribute('data-d')],i=+a.getAttribute('data-i'),e=+a.getAttribute('data-e'),rows=d.rows,from=Math.max(0,i-3),to=Math.min(rows.length-1,e+3),h='';
+for(var k=from;k<=to;k++){var r=rows[k];h+='<div class="cl'+(k>=i&&k<=e?' hit':'')+'"><a class=t target=_blank href="https://www.youtube.com/watch?v='+d.v+'&t='+r[1]+'s">'+ts(r[1])+'</a><span>'+hl(r[3],LASTFLAT)+'</span></div>'}
+var c=document.createElement('div');c.className='ctx';c.innerHTML=h;row.parentNode.insertBefore(c,row.nextSibling);a.textContent='[− hide]'}
+function copyLink(a){var u=location.href;function ok(){a.textContent='Link copied'}function fb(){var t=document.createElement('input');t.value=u;t.style.cssText='width:100%;font-size:.8em';a.parentNode.appendChild(t);t.select()}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,fb)}else fb()}
+function act(e){var el=e.target.closest&&e.target.closest('a');if(!el)return;var a=el.getAttribute('data-a'),y=el.getAttribute('data-y');
+if(el.className.indexOf('cx')>=0){e.preventDefault();toggleCtx(el);return}
+if(el.className.indexOf('more')>=0){e.preventDefault();lim+=PAGE;run();return}
+if(y){e.preventDefault();ys.value=ys.value===y?'':y;lim=PAGE;run();return}
+if(!a)return;e.preventDefault();
+if(a==='copy'){copyLink(el);return}
+if(a==='exact')mm.value='exact';else if(a==='sim')mm.value='similar';else if(a==='near')ww.value='near';else if(a==='allyears')ys.value='';else if(a==='only')q.value=el.getAttribute('data-t');
+lim=PAGE;run()}
 function load(i){if(i>=YEARS.length){ls.textContent='';return}var y=YEARS[i],sc=document.createElement('script');ls.textContent='Loading '+y+'…';
 sc.src=y+'-transcripts/search-index.js';sc.onload=function(){var X=window.IDX,docs=X.docs.map(function(d){return{f:d[0],t:d[1],v:d[2],y:y,rows:[]}});X.rows.forEach(function(r){docs[r[0]].rows.push(r);var ws=r[3].toLowerCase().match(/[a-z0-9']+/g);if(ws)for(var k=0;k<ws.length;k++){var w=ws[k];VOC[w]=(VOC[w]||0)+1}});VOCV++;docs.sort(function(a,b){return a.f<b.f?1:-1});ALL=ALL.concat(docs);loaded++;
 if(loaded==1){q.disabled=false;q.placeholder='Search all transcripts (e.g. reserve study, pool, fiber)';q.focus()}if(q.value.trim())run();load(i+1)};
 sc.onerror=function(){loaded++;load(i+1)};document.head.appendChild(sc)}
-q.oninput=function(){clearTimeout(timer);timer=setTimeout(run,200)};ys.onchange=run;mm.onchange=run;ww.onchange=run;load(0);
+var QP=new URLSearchParams(location.search);if(QP.get('q'))q.value=QP.get('q').slice(0,200);if(YEARS.indexOf(+QP.get('y'))>=0)ys.value=QP.get('y');if(QP.get('m')==='exact')mm.value='exact';if(QP.get('w')==='line')ww.value='line';
+q.oninput=function(){lim=PAGE;clearTimeout(timer);timer=setTimeout(run,200)};ys.onchange=mm.onchange=ww.onchange=function(){lim=PAGE;run()};s.onclick=o.onclick=trEl.onclick=vv.onclick=act;load(0);
 </script>
