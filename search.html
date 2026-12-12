@@ -4,9 +4,9 @@
 <small>Unofficial, unedited YouTube auto-captions, not official minutes; names and words may be wrong. Type words to find where they were said close together (by default all words within about 30 seconds of each other; choose "Same line" for stricter matching). "Similar spellings" also finds close spellings and sound-alikes (names are often garbled in auto-captions); choose Exact for literal matches only. Short words (4 letters or fewer, like Tom) match whole words only; choose "Whole words only" to do that for every word. Use "quotes" for an exact phrase. Click a timestamp to open the video at that moment, or a meeting name to open its full searchable transcript. <a href="transcripts.html">&larr; All transcripts</a></small>
 <input id=q placeholder="Loading transcripts..." disabled autofocus>
 <div><label><small>Year: </small><select id=y><option value="">All years</option></select></label> <label><small>Words together: </small><select id=w><option value="near">Within about 30 seconds</option><option value="line">Same line</option></select></label> <label><small>Match: </small><select id=m><option value="similar">Similar spellings</option><option value="exact">Exact</option><option value="whole">Whole words only</option></select></label> <small id=l></small> <button id=bmb type=button class=bmb>&#9733; Bookmarks (0)</button></div>
-<div class=tip><p>&#128070; <b>Tip:</b> click any <b>timestamp</b> (like <b>1:29</b>) to jump to that exact moment in the YouTube video.</p><p>&#128193; Click a <b>meeting name</b> (the link above each group of results, like <i>Nov 21, 2026 &ndash; Board Meeting</i>) to open that meeting&rsquo;s full searchable transcript. At the top of that page, the <b>Summary</b> link opens that month&rsquo;s summary and timestamped breakdown.</p><p>&#11088; Click the <b>&#9734; star</b> beside any result to bookmark it and add your own note. Open <b>Bookmarks</b> to revisit them.</p><p>&#128290; Numbers work either way: a search for <b>10,000</b> also finds <b>ten thousand</b>, <b>10 thousand</b> and <b>10000</b>.</p></div><div id=bm></div>
+<div class=tip><p>&#128070; <b>Tip:</b> click any <b>timestamp</b> (like <b>1:29</b>) to jump to that exact moment in the YouTube video.</p><p>&#128193; Click a <b>meeting name</b> (the link above each group of results, like <i>Nov 21, 2026 &ndash; Board Meeting</i>) to open that meeting&rsquo;s full searchable transcript. At the top of that page, the <b>Summary</b> link opens that month&rsquo;s summary and timestamped breakdown.</p><p>&#11088; Click the <b>&#9734; star</b> beside any result to bookmark it and add your own note. Open <b>Bookmarks</b> to revisit them.</p><p>&#128290; Numbers work either way: a search for <b>10,000</b> also finds <b>ten thousand</b>, <b>10 thousand</b> and <b>10000</b>.</p><p>&#128197; Looking for a specific meeting? Type its <b>date</b>, like <b>April 16, 2022</b> (or <b>4/16/2022</b>, or just <b>April 2022</b>), and the matching meeting links appear right away.</p></div><div id=bm></div>
 <div id=v></div><div id=s></div><div id=tr></div><div id=o></div>
-<!-- search.html v1.6.0: bookmarks with your own notes (saved in this browser, copy/download), tip box under the search bar, numbers match either way (10,000 also finds ten thousand). v1.5.0: short words (4 letters or fewer, like tom) now match whole words only; new Match option "Whole words only". v1.4.2: log also sends match/words-together settings so the Sheet can rebuild a clickable link for each search. v1.4.1: log records whether a search came from a shared link plus the referring site. v1.4.0: shareable links, show-more, no-result help, context lines, by-year trend strip. v1.3.0: words-together window (about 30 sec) or same line. v1.2.0: similar-spelling search (edit distance + sound-alike + alias list) with Exact option; anonymous search logging -->
+<!-- search.html v1.7.0: type a date (April 16, 2022 / 4/16/2022 / April 2022) to jump to that meeting. v1.6.0: bookmarks with your own notes (saved in this browser, copy/download), tip box under the search bar, numbers match either way (10,000 also finds ten thousand). v1.5.0: short words (4 letters or fewer, like tom) now match whole words only; new Match option "Whole words only". v1.4.2: log also sends match/words-together settings so the Sheet can rebuild a clickable link for each search. v1.4.1: log records whether a search came from a shared link plus the referring site. v1.4.0: shareable links, show-more, no-result help, context lines, by-year trend strip. v1.3.0: words-together window (about 30 sec) or same line. v1.2.0: similar-spelling search (edit distance + sound-alike + alias list) with Exact option; anonymous search logging -->
 <script>
 var viaLink=false,REF="";try{REF=document.referrer?new URL(document.referrer).hostname:""}catch(e){}
 var LOG_URL="https://script.google.com/macros/s/AKfycbwHxOVFaIJQS86lOal1YxYHkCC_Jge0qXVgMnOQ7qm4QqUvu8_6rnrGP7Ro-fNIbQbkBw/exec",lastLogged="",logTimer;
@@ -79,7 +79,28 @@ out.push({t:r[1],x:xs.join(' '),i:i,e:e});skipTo=rows[e][1]}}
 var WHOLE={};var PAGE=300,lim=PAGE,LASTFLAT=[],trEl=document.getElementById('tr');
 function ea(t){return esc(t).replace(/"/g,'&quot;')}
 function updateURL(v,yf){var p=new URLSearchParams();if(v)p.set('q',v);if(yf)p.set('y',yf);if(mm.value!=='similar')p.set('m',mm.value);if(ww.value==='line')p.set('w','line');var qs=p.toString();try{history.replaceState(null,'',qs?'?'+qs:location.pathname)}catch(e){}}
+
+var MNAMES=['january','february','march','april','may','june','july','august','september','october','november','december'];
+function mnum(n){if(n.length<3)return 0;for(var i=0;i<12;i++)if(MNAMES[i].indexOf(n)==0)return i+1;return 0}
+function parseDate(v){v=v.trim().toLowerCase().replace(/\bsept\b/,'sep').replace(/\s+/g,' ');var m,y,mo,d=0;
+if(m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)){y=+m[1];mo=+m[2];d=+m[3]}
+else if(m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})$/)){mo=+m[1];d=+m[2];y=+m[3]}
+else if(m=v.match(/^([a-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?,? ?(\d{4})$/)){mo=mnum(m[1]);d=+m[2];y=+m[3]}
+else if(m=v.match(/^(\d{1,2})(?:st|nd|rd|th)? ([a-z]{3,9})\.?,? ?(\d{4})$/)){d=+m[1];mo=mnum(m[2]);y=+m[3]}
+else if(m=v.match(/^([a-z]{3,9})\.?,? (\d{4})$/)){mo=mnum(m[1]);y=+m[2]}
+else return null;
+if(y<100)y+=2000;if(!mo||mo>12||d>31||y<2019||y>2035)return null;
+var mm2=('0'+mo).slice(-2),dd=('0'+d).slice(-2);
+return{y:y,mo:mo,d:d,iso:y+'-'+mm2+(d?'-'+dd:''),mon:y+'-'+mm2,label:MNAMES[mo-1].charAt(0).toUpperCase()+MNAMES[mo-1].slice(1)+(d?' '+d:'')+', '+y}}
+function dateRows(list){return list.map(function(d){return'<div class=g><a href="'+d.y+'-transcripts/'+d.f+'">'+esc(d.t)+'</a></div><div class=r><a class=t target=_blank href="https://www.youtube.com/watch?v='+d.v+'">&#9654; Video</a><span><a href="'+d.y+'-transcripts/'+d.f+'">Open the full searchable transcript</a> (its Summary link is at the top)</span></div>'}).join('')}
+function dateRun(DT,v,yf){vv.textContent='';trEl.innerHTML='';var wait=loaded<YEARS.length?' <small>(still loading older years&hellip;)</small>':'';
+var hit=ALL.filter(function(d){return d.f.indexOf(DT.iso)==0}).sort(function(a,b){return a.f<b.f?-1:1});
+if(hit.length){s.innerHTML=(DT.d?'Meeting'+(hit.length==1?'':'s')+' on <b>':'Meetings in <b>')+esc(DT.label)+'</b>:'+wait;o.innerHTML=dateRows(hit)}
+else{var near=ALL.filter(function(d){return d.f.indexOf(DT.mon)==0}).sort(function(a,b){return a.f<b.f?-1:1});
+s.innerHTML='No meeting found on <b>'+esc(DT.label)+'</b>.'+wait+(near.length?' Meetings that month:':'');o.innerHTML=near.length?dateRows(near):''}
+updateURL(v,yf)}
 function run(){var v=q.value.trim(),P=terms(v),yf=ys.value;if(!P.length||v.length<2){s.textContent='';o.innerHTML='';vv.textContent='';trEl.innerHTML='';updateURL('',yf);return}
+var DT=parseDate(v);if(DT){dateRun(DT,v,yf);return}
 var fz=mm.value==='similar',near=ww.value!=='line';WHOLE={};P.forEach(function(p){p.w=p.num||mm.value==='whole'||(!p.ph&&p.t.length<=4&&/^[a-z']+$/.test(p.t))});var A=P.map(function(p){return alts(p,fz)}),flat=[],extra=[],nex=[];
 A.forEach(function(a,j){a.forEach(function(x,i){if(P[j].w)WHOLE[x]=1;flat.push(x);if(i){var LL=P[j].num?nex:extra;if(LL.indexOf(x)<0)LL.push(x)}})});LASTFLAT=flat;
 var total=0,shown=0,mc=0,grp=[],yc={};
@@ -118,7 +139,7 @@ if(a==='exact')mm.value='exact';else if(a==='sim')mm.value='similar';else if(a==
 lim=PAGE;run()}
 function load(i){if(i>=YEARS.length){ls.textContent='';return}var y=YEARS[i],sc=document.createElement('script');ls.textContent='Loading '+y+'…';
 sc.src=y+'-transcripts/search-index.js';sc.onload=function(){var X=window.IDX,docs=X.docs.map(function(d){return{f:d[0],t:d[1],v:d[2],y:y,rows:[]}});X.rows.forEach(function(r){docs[r[0]].rows.push(r);var ws=r[3].toLowerCase().match(/[a-z0-9']+/g);if(ws)for(var k=0;k<ws.length;k++){var w=ws[k];VOC[w]=(VOC[w]||0)+1}});VOCV++;docs.sort(function(a,b){return a.f<b.f?1:-1});ALL=ALL.concat(docs);loaded++;
-if(loaded==1){q.disabled=false;q.placeholder='Search all transcripts (e.g. reserve study, pool, fiber)';q.focus()}if(q.value.trim())run();load(i+1)};
+if(loaded==1){q.disabled=false;q.placeholder='Search all transcripts (e.g. reserve study, pool, or a date like April 16, 2022)';q.focus()}if(q.value.trim())run();load(i+1)};
 sc.onerror=function(){loaded++;load(i+1)};document.head.appendChild(sc)}
 var BMS={},BMKEY='sroa_bm_v1',bmEl=document.getElementById('bm'),bmb=document.getElementById('bmb'),bmOK=true;
 try{BMS=JSON.parse(localStorage.getItem(BMKEY)||'{}')||{}}catch(e){BMS={};bmOK=false}
